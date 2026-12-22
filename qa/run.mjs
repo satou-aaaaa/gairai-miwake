@@ -60,6 +60,11 @@ const KB = { Z: "在来種", S: "外来種（指定なし）", T: "特定外来�
   check(`問題：${G.KINDS.length}種類×${N}問で、選び肢（やさしい3・ほか4）・答えは1つ・答えと産地が区分の表どおり・出典がある`, Object.keys(bad).length === 0, JSON.stringify(bad));
   const total = Object.values(seen).reduce((a, s) => a + s.size, 0), few = G.KINDS.filter((k) => seen[k.id].size < 12).map((k) => `${k.id}:${seen[k.id].size}`);
   check("問題の数：全部で500通り以上・どの種類も12通り以上（好きなだけ遊んでも同じ問題が続かない。game-dev.md F6）", total >= 500 && few.length === 0, `${total}通り ${few.join(",")}`);
+  { // 上級は前の日の上級と同じ種類を避ける（目安 15% 以下）。2026-12-24 より前の日は前のやり方のまま
+    const D0 = Date.parse("2026-12-24T00:00:00Z"); let same = 0, tot = 0, prev = null;
+    for (let i = 0; i < 56; i++) { const d = new Date(D0 + i * 864e5).toISOString().slice(0, 10), ks = G.hardTags(d).map((t) => t.split("|")[0]); if (new Set(ks).size !== 3) same += 99; if (prev) for (const k of ks) { tot++; if (prev.includes(k)) same++; } prev = ks; }
+    check(`上級：前の日の上級と同じ種類の割合が15%以下（種類が8以下のゲームは35%以下。${same}/${tot}）`, same / tot <= (G.kindsOf(2).length <= 8 ? 0.35 : 0.15), `${same}/${tot}`);
+  }
   check("問題：種類は46（やさしい13・ふつう19・むずかしい14）", G.KINDS.length === 46 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "13,19,14", [0, 1, 2].map((l) => G.kindsOf(l).length).join());
   check("答え（区分）は4つとも出る・条件付特定外来生物はアカミミガメとアメリカザリガニの2種だけ（環境省）", G.ORGS.every((o) => G.KINDS.some((k) => k.ans === o)) && G.KINDS.filter((k) => k.ans === "条件付特定外来生物").map((k) => k.id).sort().join() === "akamimi,amezari");
   check("2段目の産地は5つ（北アメリカ・中南米・アジア・ヨーロッパ・もとから日本）とも使い、在来種だけが「もとから日本」", Object.keys(G.GROUPS).join() === "kita,minami,asia,europe,nihon" && new Set(G.KINDS.map((k) => k.grp)).size === 5 && G.KINDS.every((k) => (k.grp === "nihon") === (k.ans === "在来種")));
