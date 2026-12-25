@@ -33,7 +33,7 @@ const TB = {
   taiwanzaru: "T asia", soshicho: "T asia", kanadagan: "T kita", minku: "T kita", masukuratto: "T kita", chaneru: "T kita", kokuchi: "T kita",
   uchida: "T kita", akaboshi: "T asia", nagaetsuru: "T minami", oohangon: "T kita", mizuhimawari: "T minami", shirohitori: "S kita", tanago: "S asia",
 };
-const KB = { Z: "在来種", S: "外来種（指定なし）", T: "特定外来生物", J: "条件付特定外来生物" };
+const KB = { Z: "在来種", S: "外来種（指定なし）", T: "特定外来生物（条件付以外）", J: "条件付特定外来生物" };
 {
   const bad = {}, seen = {}, N = 3000;
   for (const k of G.KINDS) {
@@ -73,7 +73,7 @@ const KB = { Z: "在来種", S: "外来種（指定なし）", T: "特定外来�
   check("説明は200字以内・ヒントは60字以内・1行は70字以内（やさしい日本語。一文を短く）", !longWhy.length && !longLook.length && !longOpt.length, longWhy.concat(longLook, longOpt.slice(0, 3)).join(","));
   const okSrc = Object.values(G.SRC).every(([n, u]) => (/^環境省「/.test(n) && u.startsWith("https://www.env.go.jp/nature/intro/")) || (/^国立環境研究所 侵入生物データベース「/.test(n) && /^https:\/\/www\.nies\.go\.jp\/biodiversity\/invasive\/DB\/detail\/\d+\.html$/.test(u)));
   check("出典は環境省「日本の外来種対策」と国立環境研究所「侵入生物データベース」だけ", okSrc);
-  check("特定外来生物の説明に、飼う・運ぶ・放す・売るが禁止とある・条件付には、飼い続けられることと放す・売る・買うの禁止がある", G.KINDS.every((k) => k.ans !== "特定外来生物" || /飼う・生きたまま運ぶ・野外に放す・売る/.test(k.why)) && G.KINDS.every((k) => k.ans !== "条件付特定外来生物" || (/飼い続ける/.test(k.why) && /放す・逃がす、売る・買う/.test(k.why))));
+  check("特定外来生物の説明に、飼う・運ぶ・放す・売るが禁止とある・条件付には、飼い続けられることと放す・売る・買うの禁止がある", G.KINDS.every((k) => k.ans !== G.ORGS[2] || /飼う・生きたまま運ぶ・野外に放す・売る/.test(k.why)) && G.KINDS.every((k) => k.ans !== "条件付特定外来生物" || (/飼い続ける/.test(k.why) && /放す・逃がす、売る・買う/.test(k.why))));
   check("生き物の絵・写真を出さない（作り話の絵で見分けを教えない）", !/<img|\.jpg|\.jpeg|\.webp/.test(readFileSync(path.join(root, "index.html"), "utf8").replace(/<img id="xss"/g, "")) && !G.KINDS.some((k) => G.make(`${k.id}|svg`).svg));
 }
 {
