@@ -51,7 +51,10 @@
   function which(ans, sit) {
     return (R, lv) => {
       const si = ri(R, 0, sit.length - 1), mi = ri(R, 0, MEDIA.length - 1);
-      const others = ORGS.filter((o) => o !== ans), n = lv === 0 ? 2 : 3, ds = pickN(R, others, n);
+      const others = ORGS.filter((o) => o !== ans), n = lv === 0 ? 2 : 3;
+      let ds = pickN(R, others, n);
+      // 条件付特定外来生物は、法律上は特定外来生物でもある（環境省）。答えが条件付のとき「特定外来生物」を選び肢に並べると正解が2つに読めるので、ひかえの区分に替える（乱数は同じだけ引く）
+      if (ans === JOKEN && ds.includes(TOKU)) { const sp = others.find((o) => o !== TOKU && !ds.includes(o)); if (sp) ds = ds.map((o) => (o === TOKU ? sp : o)); }
       const q = sit[si] + "　法律では、どの区分？";
       return { type: "kubun", media: MEDIA[mi], q, opts: shuffle(R, [ans, ...ds]), ans, rev: false, v: `${si}:${mi}` };
     };

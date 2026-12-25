@@ -67,6 +67,7 @@ const KB = { Z: "在来種", S: "外来種（指定なし）", T: "特定外来�
   }
   check("問題：種類は46（やさしい13・ふつう19・むずかしい14）", G.KINDS.length === 46 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "13,19,14", [0, 1, 2].map((l) => G.kindsOf(l).length).join());
   check("答え（区分）は4つとも出る・条件付特定外来生物はアカミミガメとアメリカザリガニの2種だけ（環境省）", G.ORGS.every((o) => G.KINDS.some((k) => k.ans === o)) && G.KINDS.filter((k) => k.ans === "条件付特定外来生物").map((k) => k.id).sort().join() === "akamimi,amezari");
+  { const bad = []; for (const k of G.KINDS) if (k.ans === "条件付特定外来生物") for (let s = 0; s < 300; s++) { const P = G.make(`${k.id}|jk${s}`); if (P.opts.includes("特定外来生物")) bad.push(`${k.id}${s}`); } check("条件付特定外来生物の問いに「特定外来生物」を選び肢で並べない（条件付も法律上は特定外来生物で、正解が2つに読める。環境省）", !bad.length && G.KINDS.some((k) => k.ans === "条件付特定外来生物"), bad.slice(0, 3).join(",")); }
   check("2段目の産地は5つ（北アメリカ・中南米・アジア・ヨーロッパ・もとから日本）とも使い、在来種だけが「もとから日本」", Object.keys(G.GROUPS).join() === "kita,minami,asia,europe,nihon" && new Set(G.KINDS.map((k) => k.grp)).size === 5 && G.KINDS.every((k) => (k.grp === "nihon") === (k.ans === "在来種")));
   const longWhy = [], longLook = [], longOpt = [];
   for (const k of G.KINDS) { if ([...k.why].length > 200) longWhy.push(k.id); if ([...k.look].length > 45 || [...k.key].length > 60) longLook.push(k.id); for (let s = 0; s < 200; s++) { const P = G.make(`${k.id}|len${s}`); for (const o of [...P.opts, P.q]) if ([...o].length > 70) longOpt.push(`${k.id}:${o}`); } }
