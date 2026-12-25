@@ -33,7 +33,7 @@ const TB = {
   taiwanzaru: "T asia", soshicho: "T asia", kanadagan: "T kita", minku: "T kita", masukuratto: "T kita", chaneru: "T kita", kokuchi: "T kita",
   uchida: "T kita", akaboshi: "T asia", nagaetsuru: "T minami", oohangon: "T kita", mizuhimawari: "T minami", shirohitori: "S kita", tanago: "S asia",
 };
-const KB = { Z: "在来種", S: "外来種（指定なし）", T: "特定外来生物（条件付以外）", J: "条件付特定外来生物" };
+const KB = { Z: "在来種", S: "外来種（指定なし）", T: "特定外来生物", J: "条件付特定外来生物" };
 {
   const bad = {}, seen = {}, N = 3000;
   for (const k of G.KINDS) {
@@ -67,13 +67,14 @@ const KB = { Z: "在来種", S: "外来種（指定なし）", T: "特定外来�
   }
   check("問題：種類は46（やさしい13・ふつう19・むずかしい14）", G.KINDS.length === 46 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "13,19,14", [0, 1, 2].map((l) => G.kindsOf(l).length).join());
   check("答え（区分）は4つとも出る・条件付特定外来生物はアカミミガメとアメリカザリガニの2種だけ（環境省）", G.ORGS.every((o) => G.KINDS.some((k) => k.ans === o)) && G.KINDS.filter((k) => k.ans === "条件付特定外来生物").map((k) => k.id).sort().join() === "akamimi,amezari");
+  { const bad = []; for (const k of G.KINDS) if (k.ans === "条件付特定外来生物") for (let s = 0; s < 300; s++) { const P = G.make(`${k.id}|jk${s}`); if (P.opts.includes("特定外来生物")) bad.push(`${k.id}${s}`); } check("条件付特定外来生物の問いに「特定外来生物」を選び肢で並べない（条件付も法律上は特定外来生物で、正解が2つに読める。環境省）", !bad.length && G.KINDS.some((k) => k.ans === "条件付特定外来生物"), bad.slice(0, 3).join(",")); }
   check("2段目の産地は5つ（北アメリカ・中南米・アジア・ヨーロッパ・もとから日本）とも使い、在来種だけが「もとから日本」", Object.keys(G.GROUPS).join() === "kita,minami,asia,europe,nihon" && new Set(G.KINDS.map((k) => k.grp)).size === 5 && G.KINDS.every((k) => (k.grp === "nihon") === (k.ans === "在来種")));
   const longWhy = [], longLook = [], longOpt = [];
   for (const k of G.KINDS) { if ([...k.why].length > 200) longWhy.push(k.id); if ([...k.look].length > 45 || [...k.key].length > 60) longLook.push(k.id); for (let s = 0; s < 200; s++) { const P = G.make(`${k.id}|len${s}`); for (const o of [...P.opts, P.q]) if ([...o].length > 70) longOpt.push(`${k.id}:${o}`); } }
   check("説明は200字以内・ヒントは60字以内・1行は70字以内（やさしい日本語。一文を短く）", !longWhy.length && !longLook.length && !longOpt.length, longWhy.concat(longLook, longOpt.slice(0, 3)).join(","));
   const okSrc = Object.values(G.SRC).every(([n, u]) => (/^環境省「/.test(n) && u.startsWith("https://www.env.go.jp/nature/intro/")) || (/^国立環境研究所 侵入生物データベース「/.test(n) && /^https:\/\/www\.nies\.go\.jp\/biodiversity\/invasive\/DB\/detail\/\d+\.html$/.test(u)));
   check("出典は環境省「日本の外来種対策」と国立環境研究所「侵入生物データベース」だけ", okSrc);
-  check("特定外来生物の説明に、飼う・運ぶ・放す・売るが禁止とある・条件付には、飼い続けられることと放す・売る・買うの禁止がある", G.KINDS.every((k) => k.ans !== G.ORGS[2] || /飼う・生きたまま運ぶ・野外に放す・売る/.test(k.why)) && G.KINDS.every((k) => k.ans !== "条件付特定外来生物" || (/飼い続ける/.test(k.why) && /放す・逃がす、売る・買う/.test(k.why))));
+  check("特定外来生物の説明に、飼う・運ぶ・放す・売るが禁止とある・条件付には、飼い続けられることと放す・売る・買うの禁止がある", G.KINDS.every((k) => k.ans !== "特定外来生物" || /飼う・生きたまま運ぶ・野外に放す・売る/.test(k.why)) && G.KINDS.every((k) => k.ans !== "条件付特定外来生物" || (/飼い続ける/.test(k.why) && /放す・逃がす、売る・買う/.test(k.why))));
   check("生き物の絵・写真を出さない（作り話の絵で見分けを教えない）", !/<img|\.jpg|\.jpeg|\.webp/.test(readFileSync(path.join(root, "index.html"), "utf8").replace(/<img id="xss"/g, "")) && !G.KINDS.some((k) => G.make(`${k.id}|svg`).svg));
 }
 {
